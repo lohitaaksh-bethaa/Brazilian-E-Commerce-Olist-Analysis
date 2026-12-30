@@ -1,0 +1,15 @@
+olist_analytics:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      role: ACCOUNTADMIN
+      warehouse: LEARN_WH
+      database: OLIST_DB
+      schema: STAGING
+      threads: 8
+    local:
+      type: duckdb
+      path: olist_db.duckdb
+      schema: staging
+      threads: 4

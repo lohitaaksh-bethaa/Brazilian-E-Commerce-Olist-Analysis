@@ -2,7 +2,10 @@
 
 End-to-end analytics project exploring an e-commerce marketplace dataset to uncover insights about revenue performance, customer behavior, product performance, and logistics efficiency.
 
-This project demonstrates how SQL and Power BI can be used together to transform raw transactional data into meaningful business insights.
+The project has two versions of the same analysis:
+
+* **MySQL and Power BI:** exploratory SQL and an interactive dashboard (`2_sql`, `3_powerBI`)
+* **dbt and Snowflake:** the same logic rebuilt as tested, layered models (`5_dbt`)
 
 ---
 
@@ -51,6 +54,8 @@ Total dataset size:
 
 * SQL (MySQL) – Data cleaning and analytical queries
 * Power BI – Data modeling and dashboard visualization
+* Snowflake – Cloud data warehouse for the dbt version
+* dbt – Layered models, tests and documentation
 * Git & GitHub – Version control and portfolio hosting
 
 ---
@@ -100,12 +105,12 @@ This schema allows analysis of revenue, customer behavior, and operational perfo
 
 ## Key Metrics Calculated
 
-Several core e-commerce KPIs were calculated using SQL.
+Several core e-commerce KPIs were calculated using SQL. Revenue is the sum of all payments, including canceled orders.
 
 | Metric                | Value      |
 | --------------------- | ---------- |
 | Total Revenue         | 16,008,872 |
-| Total Orders          | ~103,000   |
+| Total Orders          | 99,441     |
 | Average Order Value   | 160.99     |
 | Average Delivery Time | 12.5 days  |
 | Customer Repeat Rate  | ~3%        |
@@ -218,7 +223,7 @@ Evaluates logistics efficiency.
 
 ### Revenue Performance
 
-Revenue shows steady growth through 2017–2018, indicating increasing marketplace adoption and expanding transaction volume.
+Monthly revenue grew from about R$ 138K in January 2017 to R$ 1.19M in November 2017. In 2018 it levelled off at roughly R$ 1.0M to 1.2M a month.
 
 ---
 
@@ -234,7 +239,7 @@ Improving retention strategies could significantly increase revenue without incr
 
 A small number of product categories drive a significant portion of revenue, demonstrating a **typical e-commerce long-tail distribution**.
 
-Categories like **health & beauty, furniture, and electronics** dominate revenue contribution.
+**Health & beauty (9.3%), watches & gifts (8.9%) and bed, bath & table (7.6%)** bring in the most item sales.
 
 ---
 
@@ -250,120 +255,33 @@ Average delivery time is approximately **12.5 days**.
 
 Most deliveries occur between **7–15 days**, though a long tail of deliveries exceeding 20 days indicates potential logistics inefficiencies.
 
+Late orders average **2.3 stars, against 4.3 for orders that arrive on time**.
+
 ---
 
-## Dashboard Preview
+## dbt and Snowflake Version
 
-(Add screenshots here)
+`raw (text)` → `staging` → `intermediate` → `marts`
 
-Executive Overview
-Product Insights
-Customer Behavior
-Delivery & Operations
+* 15 models and 19 tests, built with `dbt build`
+* Facts: `fct_orders`, `fct_order_items`. Dimensions: `dim_customers`, `dim_products`, `dim_sellers`
+* One test fails the build if mart totals differ from the raw files
+
+**A bug this version fixed:** the first RFM query joined orders to payments before counting. Orders paid in several parts were counted more than once, so 5,729 customers looked like repeat buyers. The correct number is 2,997. Payments are now summed to one row per order before the join.
+
+See [`5_dbt/README.md`](5_dbt/README.md) for how to run it.
 
 ---
 
 ## Project Structure
 
 ```
-E-Commerce-Revenue-Customer-Retention-Analysis
-│
-├── README.md
-│
-├── data
-│   ├── olist_customers_dataset.csv
-│   ├── olist_geolocation_dataset.csv
-│   ├── olist_order_items_dataset.csv
-│   ├── olist_order_payments_dataset.csv
-│   ├── olist_order_reviews_dataset.csv
-│   ├── olist_orders_dataset.csv
-│   ├── olist_products_dataset.csv
-│   ├── olist_sellers_dataset.csv
-│   └── product_category_name_translation.csv
-│
-├── sql
-│
-│   ├── 01_table_creation
-│   │   ├── customers_table.sql
-│   │   ├── geolocation_table.sql
-│   │   ├── order_items_table.sql
-│   │   ├── order_payments_table.sql
-│   │   ├── orders_table.sql
-│   │   ├── order_reviews_table.sql
-│   │   ├── products_table.sql
-│   │   ├── sellers_table.sql
-│   │   ├── category_translation_table.sql
-│   │   └── clean_geolocation.sql
-│
-│   ├── 02_data_import
-│   │   ├── loading_customers_dataset.sql
-│   │   ├── loading_products.sql
-│   │   ├── loading_sellers.sql
-│   │   ├── loading_product_category_name_translation.sql
-│   │   ├── loading_geolocation.sql
-│   │   ├── loading_orders.sql
-│   │   ├── loading_order_items.sql
-│   │   ├── loading_order_payments.sql
-│   │   └── loading_order_reviews.sql
-│
-│   ├── 03_data_validation
-│   │   └── data_validation.sql
-│
-│   ├── 04_business_metrics
-│   │   ├── monthly_revenue_trends.sql
-│   │   ├── monthly_orders.sql
-│   │   ├── AOV.sql
-│   │   ├── top_product_categories_by_revenue.sql
-│   │   ├── orders_by_state.sql
-│   │   ├── average_delivery_time.sql
-│   │   └── retention_rate.sql
-│
-│   ├── 05_customer_retention
-│   │   ├── customer_retention.sql
-│   │   ├── repeat_vs_one_time_customers.sql
-│   │   └── retention_rate.sql
-│
-│   └── 06_RFM_segmentation
-│       ├── building_customer_metrics.sql
-│       ├── RFM_scores.sql
-│       └── customer_segmentation.sql
-│
-├── powerbi
-│   └── Ecommerce_Business_Intelligence_Dashboard.pbix
-│
-└── images
-    ├── tables
-    │   ├── customers_table.png
-    │   ├── geolocation_table.png
-    │   ├── order_items_table.png
-    │   ├── order_payments_table.png
-    │   ├── orders_table.png
-    │   ├── order_reviews_table.png
-    │   ├── products_table.png
-    │   ├── sellers_table.png
-    │   └── category_translation_table.png
-    │
-    ├── business_metrics
-    │   ├── total_revenue.png
-    │   ├── monthly_revenue_trends.png
-    │   ├── monthly_orders.png
-    │   ├── AOV.png
-    │   ├── average_delivery_time.png
-    │   ├── orders_by_state.png
-    │   ├── order_count.png
-    │   ├── order_items.png
-    │   └── top_revenue_products.png
-    │
-    ├── customer_retention
-    │   ├── customer_retention_analysis.png
-    │   ├── repeat_vs_one_time_customers.png
-    │   └── retention_rate.png
-    │
-    └── rfm_segmentation
-        ├── base_customer_metrics.png
-        ├── RFM_scores.png
-        ├── customer_segmentation_pt1.png
-        └── customer_segmentation_pt2.png
+├── 1_Data        Olist CSV files
+├── 2_sql         MySQL: tables, loading, metrics, retention, RFM
+├── 3_powerBI     Power BI dashboard (.pbix)
+├── 4_images      Query result screenshots
+├── 5_dbt         dbt project for Snowflake
+└── README.md
 ```
 
 ---
@@ -374,7 +292,6 @@ Potential extensions for deeper analysis:
 
 * Customer cohort analysis
 * Customer lifetime value modeling
-* RFM segmentation
 * Delivery delay prediction
 * Product recommendation analysis
 
@@ -385,4 +302,4 @@ Potential extensions for deeper analysis:
 Lohitaaksh Bethaa
 Data Analyst
 
-This project is part of my analytics portfolio showcasing practical business intelligence workflows using SQL and Power BI.
+This project is part of my analytics portfolio showcasing practical business intelligence workflows using SQL, dbt, Snowflake and Power BI.
