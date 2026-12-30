@@ -219,6 +219,32 @@ Evaluates logistics efficiency.
 
 ---
 
+## Dashboard Preview
+
+### Executive Summary
+![Executive Summary](4_images/dashboard/1_executive_summary.png)
+
+Revenue grew about sevenfold from January 2017 to August 2018, while average order value stayed around R$ 160. Growth came from more orders, not bigger ones.
+
+### Product Performance
+![Product Performance](4_images/dashboard/2_product_performance.png)
+
+Health & beauty leads, followed by watches & gifts and bed, bath & table.
+
+### Customer Behavior
+![Customer Behavior](4_images/dashboard/3_customer_behavior.png)
+
+Only 2,997 of 96,096 customers (3.12%) ordered more than once.
+
+### Operations and Logistics
+![Operations and Logistics](4_images/dashboard/4_operations_logistics.png)
+
+6,534 orders (6.77% of deliveries) arrived after the promised date. Northern states such as Roraima (RR) and Amapá (AP) wait longest.
+
+*The monthly line charts leave out late 2016 and September to October 2018, which hold very few orders. The totals include them.*
+
+---
+
 ## Key Business Insights
 
 ### Revenue Performance
